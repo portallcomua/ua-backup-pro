@@ -25,11 +25,11 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add dist/ua-backup-pro.zip
           if ! git diff --cached --quiet; then
-            git commit -m "Publish UA Backup PRO 2.3.1 installable ZIP"
+            git commit -m "Publish UA Backup PRO 2.3.2 installable ZIP"
             git push
           fi
       - uses: actions/upload-artifact@v4
         with:
-          name: ua-backup-pro-2.3.1
+          name: ua-backup-pro-2.3.2
           path: ua-backup-pro.zip
           retention-days: 90
