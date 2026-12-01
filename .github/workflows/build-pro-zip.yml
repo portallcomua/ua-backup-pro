@@ -19,7 +19,6 @@ jobs:
           zip -qr ../ua-backup-pro.zip ua-backup-pro
       - name: Publish installable ZIP in repository
         run: |
-          cd ..
           mkdir -p dist
           cp ua-backup-pro.zip dist/ua-backup-pro.zip
           git config user.name "github-actions[bot]"
