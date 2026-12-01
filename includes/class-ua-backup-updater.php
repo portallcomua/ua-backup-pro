@@ -3,8 +3,8 @@ defined('ABSPATH') || exit;
 
 final class UA_Backup_Updater {
     private const VERSION_URL = 'https://raw.githubusercontent.com/portallcomua/ua-backup-pro/main/version.json';
-    private const PACKAGE_URL = 'https://codeload.github.com/portallcomua/ua-backup-pro/zip/refs/heads/main';
-    private const CACHE_KEY = 'uab_github_update_data_pro_230';
+    private const PACKAGE_URL = 'https://raw.githubusercontent.com/portallcomua/ua-backup-pro/main/dist/ua-backup-pro.zip';
+    private const CACHE_KEY = 'uab_github_update_data_231';
 
     public function __construct() {
         add_filter('pre_set_site_transient_update_plugins', [$this, 'inject_update']);
@@ -45,7 +45,7 @@ final class UA_Backup_Updater {
 
         if (version_compare((string) $data['version'], UAB_VERSION, '>')) {
             $transient->response[$plugin] = (object) [
-                'slug' => 'ua-backup-pro',
+                'slug' => 'ua-backup',
                 'plugin' => $plugin,
                 'new_version' => (string) $data['version'],
                 'url' => (string) $data['homepage'],
@@ -60,12 +60,12 @@ final class UA_Backup_Updater {
     }
 
     public function plugin_information($result, $action, $args) {
-        if ($action !== 'plugin_information' || empty($args->slug) || $args->slug !== 'ua-backup-pro') return $result;
+        if ($action !== 'plugin_information' || empty($args->slug) || $args->slug !== 'ua-backup') return $result;
         $data = $this->remote_version_data();
         if (empty($data['version'])) return $result;
 
         return (object) [
-            'name' => 'UA Backup PRO',
+            'name' => 'UA Backup',
             'slug' => 'ua-backup-pro',
             'version' => (string) $data['version'],
             'author' => '<a href="https://uaserver.pp.ua">UAServer</a>',
