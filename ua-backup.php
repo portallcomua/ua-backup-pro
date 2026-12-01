@@ -1,9 +1,9 @@
 <?php
 /*
- * Plugin Name: UA Backup PRO
+ * Plugin Name: UA Backup
  * Plugin URI: https://uaserver.pp.ua/ua-backup/
  * Description: Просте повне резервне копіювання та перенесення WordPress-сайтів.
- * Version: 2.3.0
+ * Version: 2.3.1
  * Author: UAServer
  * Author URI: https://uaserver.pp.ua
  * License: GPLv2 or later
@@ -11,7 +11,7 @@
  */
 defined('ABSPATH') || exit;
 
-define('UAB_VERSION', '2.3.0');
+define('UAB_VERSION', '2.3.1');
 define('UAB_PRO_BUILD', true);
 define('UAB_FILE', __FILE__);
 define('UAB_DIR', plugin_dir_path(__FILE__));
