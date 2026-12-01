@@ -29,7 +29,7 @@ final class UA_Backup_Pro_License {
         $response = wp_remote_get($url, [
             'timeout' => 12,
             'redirection' => 2,
-            'headers' => ['Accept' => 'application/json', 'User-Agent' => 'UA-Backup-PRO/2.3.0'],
+            'headers' => ['Accept' => 'application/json', 'User-Agent' => 'UA-Backup-PRO/2.3.2'],
         ]);
         if (is_wp_error($response)) {
             return ['error' => $response->get_error_message()];
@@ -79,7 +79,9 @@ final class UA_Backup_Pro_License {
     }
 
     public static function render_upgrade_box(): void {
-        if (!current_user_can('manage_options')) return;
+        static $rendered = false;
+        if ($rendered || !current_user_can('manage_options')) return;
+        $rendered = true;
         $service = self::service_data();
         $email = self::buyer_email();
         $active = self::is_active();
@@ -88,14 +90,13 @@ final class UA_Backup_Pro_License {
         <section style="background:#fff;border:1px solid #c3c4c7;border-left:4px solid #2271b1;border-radius:8px;padding:18px 22px;margin:20px 0">
             <h2 style="margin-top:0">UA Backup PRO</h2>
             <p>PRO відкриває наявну функцію оновлення сайту на хостингу з локальної копії. Створення ZIP та відновлення з архіву залишаються доступними у Free.</p>
-            <p><label for="uab-pro-email"><strong>Email покупки Freemius / ліцензії</strong></label><br>
-            <input type="email" id="uab-pro-email" value="<?php echo esc_attr($email); ?>" class="regular-text" placeholder="you@example.com">
-            <button type="button" class="button" id="uab-pro-check">Перевірити активацію</button></p>
+            <p>Ліцензія перевіряється автоматично за email адміністратора та доменом цього сайту: <code><?php echo esc_html(self::site_domain()); ?></code>.</p>
+            <p><button type="button" class="button" id="uab-pro-check">Перевірити активацію</button></p>
             <div id="uab-pro-message" role="status" aria-live="polite" style="margin:8px 0"></div>
-            <?php if (!empty($service['checkout_url'])): ?>
+            <?php if (!empty($service['enabled']) && !empty($service['checkout_url'])): ?>
                 <p><a class="button button-primary" href="<?php echo esc_url($service['checkout_url']); ?>" target="_blank" rel="noopener noreferrer">Придбати PRO через Freemius</a></p>
             <?php endif; ?>
-            <?php if (!empty($service['privat_enabled'])): ?>
+            <?php if (!empty($service['enabled']) && !empty($service['privat_enabled'])): ?>
                 <hr>
                 <h3>Оплата через Приват Конверт</h3>
                 <?php if (($service['privat_identity'] ?? 'email') === 'domain'): ?>
@@ -110,15 +111,17 @@ final class UA_Backup_Pro_License {
                 <div id="uab-priv-result" aria-live="polite"></div>
             <?php endif; ?>
             <?php if (!empty($service['error'])): ?>
-                <p class="description">Платіжна послуга UA Backup ще не налаштована або недоступна в UA Project Manager → Pay Box. Перевірте послугу зі slug <code>ua-backup</code>.</p>
+                <p class="notice notice-warning inline"><strong>Оплата тимчасово недоступна:</strong> <?php echo esc_html($service['error']); ?></p>
+            <?php elseif (empty($service['enabled'])): ?>
+                <p class="notice notice-warning inline">Послуга UA Backup вимкнена в Pay Box. Увімкніть її в налаштуваннях послуги.</p>
+            <?php elseif (empty($service['checkout_url']) && empty($service['privat_enabled'])): ?>
+                <p class="notice notice-warning inline">Для UA Backup ще не ввімкнено жодного способу оплати.</p>
             <?php endif; ?>
-            <p class="description">Ціна, Freemius Product ID, Plan ID, Secret Key і параметри Приват Конверта беруться з UA Project Manager → Pay Box. У цьому плагіні вони не зберігаються.</p>
         </section>
         <script>
         (function(){
             const nonce=<?php echo wp_json_encode($nonce); ?>;
             const message=document.getElementById('uab-pro-message');
-            const email=document.getElementById('uab-pro-email');
             async function post(data){
                 const body=new URLSearchParams(Object.assign({nonce:nonce},data));
                 const response=await fetch(ajaxurl,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body.toString(),credentials:'same-origin'});
@@ -128,7 +131,7 @@ final class UA_Backup_Pro_License {
             if(check)check.addEventListener('click',async function(){
                 check.disabled=true;message.textContent='Перевіряємо ліцензію...';
                 try{
-                    const result=await post({action:'uab_pro_refresh',email:email.value});
+                    const result=await post({action:'uab_pro_refresh'});
                     if(!result.success)throw new Error(result.data&&result.data.message?result.data.message:'Не вдалося перевірити ліцензію.');
                     message.textContent=result.data.active?'PRO активовано. Оновлюємо сторінку...':(result.data.message||'Активну ліцензію не знайдено.');
                     if(result.data.active)window.location.reload();
@@ -143,7 +146,7 @@ final class UA_Backup_Pro_License {
                     const result=await post({
                         action:'uab_priv_request',
                         identity:document.getElementById('uab-priv-identity').value,
-                        email:email.value,
+                        email:'',
                         crimea:(document.getElementById('uab-priv-crimea')||{}).value||''
                     });
                     if(!result.success)throw new Error(result.data&&result.data.message?result.data.message:'Не вдалося створити заявку.');
@@ -164,9 +167,7 @@ final class UA_Backup_Pro_License {
     public function ajax_refresh(): void {
         check_ajax_referer('uab_pro_payment', 'nonce');
         if (!current_user_can('manage_options')) wp_send_json_error(['message' => 'Недостатньо прав.'], 403);
-        $email = sanitize_email(wp_unslash($_POST['email'] ?? ''));
-        if ($email && !is_email($email)) wp_send_json_error(['message' => 'Вкажіть коректний email.'], 400);
-        update_option('uab_pro_email', $email, false);
+        $email = self::buyer_email();
         delete_transient('uab_pro_status_' . md5($email . '|' . self::site_domain()));
         $status = self::status_data(true);
         wp_send_json_success([
