@@ -15,7 +15,7 @@ final class UA_Backup_Pro_License {
     }
 
     private static function buyer_email(): string {
-        $email = sanitize_email((string) get_option('uab_pro_email', get_option('admin_email', '')));
+        $email = sanitize_email((string) get_option('admin_email', ''));
         return is_email($email) ? $email : '';
     }
 
