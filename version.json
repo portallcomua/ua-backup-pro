@@ -1,11 +1,11 @@
 {
-  "version": "2.3.0",
-  "name": "UA Backup PRO",
-  "slug": "ua-backup-pro",
+  "version": "2.3.1",
+  "name": "UA Backup",
+  "slug": "ua-backup",
   "author": "UAServer",
   "homepage": "https://uaserver.pp.ua/ua-backup/",
   "requires": "6.0",
   "tested": "6.8",
   "requires_php": "7.4",
-  "changelog": "2.3.0: Full backup/restore engine with existing local-to-hosting update feature gated by UA Project Manager / Pay Box PRO status; Freemius and Privat Konvert payment requests."
+  "changelog": "2.3.1: PRO package now installs as the existing UA Backup plugin (same plugin folder and identity as Free), allowing an in-place edition replacement and updates. Includes existing local-to-hosting update feature gated by UA Project Manager / Pay Box PRO status."
 }
