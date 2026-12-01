@@ -12,11 +12,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build WordPress plugin ZIP
         run: |
-          mkdir -p package/ua-backup-pro
-          cp ua-backup.php readme.txt package/ua-backup-pro/
+          mkdir -p package/ua-backup
+          cp ua-backup.php readme.txt package/ua-backup/
           cp -R includes package/ua-backup-pro/
           cd package
-          zip -qr ../ua-backup-pro.zip ua-backup-pro
+          zip -qr ../ua-backup-pro.zip ua-backup
       - name: Publish installable ZIP in repository
         run: |
           mkdir -p dist
@@ -25,11 +25,11 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add dist/ua-backup-pro.zip
           if ! git diff --cached --quiet; then
-            git commit -m "Publish PRO 2.3.0 installable ZIP"
+            git commit -m "Publish UA Backup PRO 2.3.1 installable ZIP"
             git push
           fi
       - uses: actions/upload-artifact@v4
         with:
-          name: ua-backup-pro-2.3.0
+          name: ua-backup-pro-2.3.1
           path: ua-backup-pro.zip
           retention-days: 90
