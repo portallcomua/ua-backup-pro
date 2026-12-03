@@ -1,5 +1,5 @@
 {
-  "version": "2.3.2",
+  "version": "2.3.3",
   "name": "UA Backup",
   "slug": "ua-backup",
   "author": "UAServer",
@@ -7,5 +7,5 @@
   "requires": "6.0",
   "tested": "6.8",
   "requires_php": "7.4",
-  "changelog": "2.3.2: Simplified PRO activation (no manual email field, one activation control), prevented duplicate upgrade panel output, and improved Pay Box service diagnostics including disabled service state."
+  "changelog": "2.3.3: Shared admin footer promotion and UA Project Manager advertising integration."
 }
