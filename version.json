@@ -7,5 +7,6 @@
   "requires": "6.0",
   "tested": "6.8",
   "requires_php": "7.4",
-  "changelog": "2.3.4: Improved shared admin footer advertising and Project Manager ad linking."
+  "changelog": "2.3.4: Improved shared admin footer advertising and Project Manager ad linking.",
+  "package": "https://github.com/portallcomua/ua-backup-pro/releases/latest/download/ua-backup-pro.zip"
 }
