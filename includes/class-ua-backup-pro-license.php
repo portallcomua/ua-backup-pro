@@ -60,17 +60,53 @@ final class UA_Backup_Pro_License {
         $email = self::buyer_email();
         $domain = self::site_domain();
         $key = 'uab_pro_status_' . md5($email . '|' . $domain);
+
+        // Keep successful license checks for 15 minutes. The old 60-second
+        // cache caused repeated remote requests during normal admin browsing.
         if (!$refresh) {
             $cached = get_transient($key);
             if (is_array($cached)) return $cached;
         }
-        $data = self::get_json('status', [
-            'service' => self::SERVICE,
-            'email' => $email,
-            'domain' => $domain,
-        ]);
-        if (empty($data['error'])) set_transient($key, $data, MINUTE_IN_SECONDS);
-        return $data;
+
+        // Prevent a cache stampede when several WordPress requests arrive at
+        // the same time (multiple tabs, parallel admin requests, etc.).
+        $lock = $key . '_lock';
+        if (!$refresh && !add_option($lock, time(), '', false)) {
+            $started = (int) get_option($lock, 0);
+            if ($started && (time() - $started) > 30) {
+                delete_option($lock);
+                add_option($lock, time(), '', false);
+            } else {
+                for ($attempt = 0; $attempt < 12; $attempt++) {
+                    usleep(250000);
+                    $cached = get_transient($key);
+                    if (is_array($cached)) return $cached;
+                    if (false === get_option($lock, false)) break;
+                }
+                $cached = get_transient($key);
+                if (is_array($cached)) return $cached;
+                if (false !== get_option($lock, false)) {
+                    return ['error' => 'Перевірка ліцензії вже виконується. Спробуйте оновити сторінку трохи пізніше.'];
+                }
+                if (!add_option($lock, time(), '', false)) {
+                    return ['error' => 'Перевірка ліцензії вже виконується.'];
+                }
+            }
+        }
+
+        try {
+            $data = self::get_json('status', [
+                'service' => self::SERVICE,
+                'email' => $email,
+                'domain' => $domain,
+            ]);
+            // Cache errors briefly too, so an unavailable API cannot be hit
+            // repeatedly by every page request.
+            set_transient($key, $data, empty($data['error']) ? 15 * MINUTE_IN_SECONDS : 2 * MINUTE_IN_SECONDS);
+            return $data;
+        } finally {
+            if (!$refresh) delete_option($lock);
+        }
     }
 
     public static function is_active(): bool {
