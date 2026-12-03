@@ -29,7 +29,7 @@ final class UA_Backup_Pro_License {
         $response = wp_remote_get($url, [
             'timeout' => 12,
             'redirection' => 2,
-            'headers' => ['Accept' => 'application/json', 'User-Agent' => 'UA-Backup-PRO/2.3.6'],
+            'headers' => ['Accept' => 'application/json', 'User-Agent' => 'UA-Backup-PRO/2.3.7'],
         ]);
         if (is_wp_error($response)) {
             return ['error' => $response->get_error_message()];
@@ -42,55 +42,40 @@ final class UA_Backup_Pro_License {
         return $data;
     }
 
+    /**
+     * Return only previously cached Pay Box service data.
+     * Never contact the remote API while rendering ordinary WordPress pages.
+     */
     public static function service_data(): array {
         $email = self::buyer_email();
         $key = 'uab_pro_service_' . md5($email . '|' . determine_locale());
         $cached = get_transient($key);
-        if (is_array($cached)) return $cached;
-        $data = self::get_json('service', [
-            'service' => self::SERVICE,
-            'email' => $email,
-            'locale' => determine_locale(),
-        ]);
-        if (empty($data['error'])) set_transient($key, $data, 5 * MINUTE_IN_SECONDS);
-        return $data;
+        return is_array($cached) ? $cached : [];
     }
 
+    /**
+     * Status checks are opt-in only. Normal page loads and feature checks read
+     * the local cache and never make HTTP requests.
+     */
     public static function status_data(bool $refresh = false): array {
         $email = self::buyer_email();
         $domain = self::site_domain();
         $key = 'uab_pro_status_' . md5($email . '|' . $domain);
 
-        // Keep successful license checks for 15 minutes. The old 60-second
-        // cache caused repeated remote requests during normal admin browsing.
+        $cached = get_transient($key);
         if (!$refresh) {
-            $cached = get_transient($key);
-            if (is_array($cached)) return $cached;
+            return is_array($cached) ? $cached : ['unchecked' => true];
         }
 
-        // Prevent a cache stampede when several WordPress requests arrive at
-        // the same time (multiple tabs, parallel admin requests, etc.).
+        // A remote request is allowed only after an explicit administrator action.
         $lock = $key . '_lock';
-        if (!$refresh && !add_option($lock, time(), '', false)) {
+        if (!add_option($lock, time(), '', false)) {
             $started = (int) get_option($lock, 0);
             if ($started && (time() - $started) > 30) {
                 delete_option($lock);
                 add_option($lock, time(), '', false);
             } else {
-                for ($attempt = 0; $attempt < 12; $attempt++) {
-                    usleep(250000);
-                    $cached = get_transient($key);
-                    if (is_array($cached)) return $cached;
-                    if (false === get_option($lock, false)) break;
-                }
-                $cached = get_transient($key);
-                if (is_array($cached)) return $cached;
-                if (false !== get_option($lock, false)) {
-                    return ['error' => 'Перевірка ліцензії вже виконується. Спробуйте оновити сторінку трохи пізніше.'];
-                }
-                if (!add_option($lock, time(), '', false)) {
-                    return ['error' => 'Перевірка ліцензії вже виконується.'];
-                }
+                return is_array($cached) ? $cached : ['error' => 'Перевірка вже виконується.'];
             }
         }
 
@@ -100,17 +85,18 @@ final class UA_Backup_Pro_License {
                 'email' => $email,
                 'domain' => $domain,
             ]);
-            // Cache errors briefly too, so an unavailable API cannot be hit
-            // repeatedly by every page request.
-            set_transient($key, $data, empty($data['error']) ? 15 * MINUTE_IN_SECONDS : 2 * MINUTE_IN_SECONDS);
+            // Persist successful and failed results to avoid repeated requests.
+            set_transient($key, $data, empty($data['error']) ? DAY_IN_SECONDS : 6 * HOUR_IN_SECONDS);
             return $data;
         } finally {
-            if (!$refresh) delete_option($lock);
+            delete_option($lock);
         }
     }
 
     public static function is_active(): bool {
-        $status = self::status_data();
+        // Read local cached entitlement only; this method must be safe to call
+        // from page rendering and AJAX feature guards.
+        $status = self::status_data(false);
         return !empty($status['premium']) && in_array((string) ($status['state'] ?? ''), ['active', 'unlimited'], true);
     }
 
@@ -126,7 +112,7 @@ final class UA_Backup_Pro_License {
         <section style="background:#fff;border:1px solid #c3c4c7;border-left:4px solid #2271b1;border-radius:8px;padding:18px 22px;margin:20px 0">
             <h2 style="margin-top:0">UA Backup PRO</h2>
             <p>PRO відкриває наявну функцію оновлення сайту на хостингу з локальної копії. Створення ZIP та відновлення з архіву залишаються доступними у Free.</p>
-            <p>Ліцензія перевіряється автоматично за email адміністратора та доменом цього сайту: <code><?php echo esc_html(self::site_domain()); ?></code>.</p>
+            <p>Перевірка ліцензії виконується лише після натискання кнопки та за email адміністратора і доменом цього сайту: <code><?php echo esc_html(self::site_domain()); ?></code>.</p>
             <p><button type="button" class="button" id="uab-pro-check">Перевірити активацію</button></p>
             <div id="uab-pro-message" role="status" aria-live="polite" style="margin:8px 0"></div>
             <?php if (!empty($service['enabled']) && !empty($service['checkout_url'])): ?>
