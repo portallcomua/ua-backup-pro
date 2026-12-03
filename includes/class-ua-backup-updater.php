@@ -3,7 +3,7 @@ defined('ABSPATH') || exit;
 
 final class UA_Backup_Updater {
     private const VERSION_URL = 'https://raw.githubusercontent.com/portallcomua/ua-backup-pro/main/version.json';
-    private const PACKAGE_URL = 'https://raw.githubusercontent.com/portallcomua/ua-backup-pro/main/dist/ua-backup-pro.zip';
+    private const PACKAGE_URL = 'https://github.com/portallcomua/ua-backup-pro/releases/latest/download/ua-backup-pro.zip';
     private const CACHE_KEY = 'uab_github_update_data_234';
 
     public function __construct() {
