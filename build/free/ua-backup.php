@@ -134,7 +134,8 @@ if (!class_exists('UA_Tools_Admin_Promo', false)) {
             if (!$slug || isset(self::$items[$slug])) return;
             self::$items[$slug] = array('title' => trim(strip_tags((string)$title)));
             add_action('admin_menu', function() use ($slug, $title) {
-                add_options_page(
+                add_submenu_page(
+                    'ua-backup',
                     $title . ' — ' . (strpos((string)get_locale(), 'uk') === 0 ? 'Реклама' : 'Promotion'),
                     (strpos((string)get_locale(), 'uk') === 0 ? 'Реклама' : 'Promotion'),
                     'manage_options',
