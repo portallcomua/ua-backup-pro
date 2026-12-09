@@ -17,7 +17,7 @@ class UA_Backup_Admin {
     }
 
     public function menu(): void {
-        add_management_page($this->t('page_title'), $this->t('page_title'), 'manage_options', 'ua-backup', [$this, 'page']);
+        add_menu_page($this->t('page_title'), $this->t('page_title'), 'manage_options', 'ua-backup', [$this, 'page'], 'dashicons-database', 58);
     }
 
     public function page(): void {
@@ -40,7 +40,7 @@ class UA_Backup_Admin {
             'connectionError' => $tr('connection_error'),
             'genericError' => $tr('generic_error'),
             'errorPrefix' => $tr('error_prefix'),
-            'doneRedirect' => add_query_arg('uab_done', '1', admin_url('tools.php?page=ua-backup')),
+            'doneRedirect' => add_query_arg('uab_done', '1', admin_url('admin.php?page=ua-backup')),
         ];
         ?>
         <div class="wrap" style="max-width:1100px">
@@ -559,7 +559,7 @@ class UA_Backup_Admin {
             }
             $message = 'Бекап створено: ' . $result['name'];
             set_transient('uab_last_result_' . get_current_user_id(), $message, 10 * MINUTE_IN_SECONDS);
-            $this->clean_json_success(['message' => $this->t('backup_created'), 'redirect' => add_query_arg('uab_done', '1', admin_url('tools.php?page=ua-backup'))]);
+            $this->clean_json_success(['message' => $this->t('backup_created'), 'redirect' => add_query_arg('uab_done', '1', admin_url('admin.php?page=ua-backup'))]);
         } catch (Throwable $e) {
             $this->clean_json_error($e->getMessage(), 500);
         }
@@ -571,7 +571,7 @@ class UA_Backup_Admin {
         try { $result=UA_Backup_Engine::create_backup(); $message='Бекап створено: '.$result['name']; }
         catch (Throwable $e) { $message='Помилка створення: '.$e->getMessage(); }
         set_transient('uab_last_result_' . get_current_user_id(), $message, 10 * MINUTE_IN_SECONDS);
-        wp_safe_redirect(add_query_arg('uab_done', '1', admin_url('tools.php?page=ua-backup'))); exit;
+        wp_safe_redirect(add_query_arg('uab_done', '1', admin_url('admin.php?page=ua-backup'))); exit;
     }
 
     public function download(): void {
@@ -588,6 +588,6 @@ class UA_Backup_Admin {
         $name=isset($_GET['file'])?basename(wp_unslash($_GET['file'])):'';
         check_admin_referer('uab_delete_'.$name);
         $message=UA_Backup_Engine::delete($name)?$this->t('delete_done'):$this->t('delete_error');
-        wp_safe_redirect(add_query_arg('uab_notice', rawurlencode($message), admin_url('tools.php?page=ua-backup'))); exit;
+        wp_safe_redirect(add_query_arg('uab_notice', rawurlencode($message), admin_url('admin.php?page=ua-backup'))); exit;
     }
 }
