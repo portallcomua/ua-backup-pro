@@ -1,5 +1,5 @@
 {
-  "version": "2.3.7",
+  "version": "2.3.8",
   "name": "UA Backup",
   "slug": "ua-backup",
   "author": "UAServer",
@@ -7,6 +7,6 @@
   "requires": "6.0",
   "tested": "6.8",
   "requires_php": "7.4",
-  "changelog": "2.3.7: Removed automatic Pay Box API checks from normal page loads; license status is checked only after an explicit administrator action. Unified Free and PRO builds in one repository.",
+  "changelog": "Moved backup management to its own admin menu and restricted advertising output to UA Backup screens.",
   "package": "https://github.com/portallcomua/ua-backup-pro/releases/latest/download/ua-backup-pro.zip"
 }
