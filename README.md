@@ -1,15 +1,12 @@
-# UA Backup PRO 2.3.0
+# UA Backup — legacy compatibility repository
 
-Paid edition of UA Backup. Includes the full ZIP backup and standalone restore workflow plus the existing local-to-hosting update feature.
+**Transition release: 2.4.0**
 
-## Payment integration
-PRO activation, Freemius checkout, and Privat Konvert payment requests are connected to UA Project Manager / Pay Box. Configure the service with slug `ua-backup` in Project Manager. No price, Freemius IDs, secrets, or Privat Konvert credentials are hardcoded in this repository.
+This repository is retained for release history and as a one-time update bridge for installations that still use the former `ua-backup-pro` updater URLs.
 
-## Free vs PRO
-- **Free:** complete ZIP backup, download, and restore.
-- **PRO:** Free features plus the existing incremental update of an existing hosting site from a local copy.
+The v2.4.0 Free and PRO packages contain the unified product and switch subsequent update checks to:
 
-## Install
-Remove/deactivate the Free edition before installing this PRO package. Install PRO on both the local source and destination hosting sites to use the protected update endpoint.
+https://github.com/portallcomua/ua-backup
 
-Website: https://uaserver.pp.ua/ua-backup/
+Do not use this repository for new development. Keep it available until existing installations have received the 2.4.0 update through WordPress Admin → Plugins → Update Now.
+

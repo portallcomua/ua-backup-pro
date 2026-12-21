@@ -2,9 +2,9 @@
 defined('ABSPATH') || exit;
 
 final class UA_Backup_Updater {
-    private const VERSION_URL = 'https://raw.githubusercontent.com/portallcomua/ua-backup-pro/main/version.json';
-    private const PACKAGE_URL = 'https://github.com/portallcomua/ua-backup-pro/releases/latest/download/ua-backup-pro.zip';
-    private const CACHE_KEY = 'uab_github_update_data_237';
+    private const VERSION_URL = 'https://raw.githubusercontent.com/portallcomua/ua-backup/main/version.json';
+    private const PACKAGE_URL = 'https://github.com/portallcomua/ua-backup/releases/latest/download/ua-backup-pro.zip';
+    private const CACHE_KEY = 'uab_github_update_data_240';
 
     public function __construct() {
         add_filter('pre_set_site_transient_update_plugins', [$this, 'inject_update']);
@@ -66,7 +66,7 @@ final class UA_Backup_Updater {
 
         return (object) [
             'name' => 'UA Backup',
-            'slug' => 'ua-backup-pro',
+            'slug' => 'ua-backup',
             'version' => (string) $data['version'],
             'author' => '<a href="https://uaserver.pp.ua">UAServer</a>',
             'homepage' => (string) $data['homepage'],

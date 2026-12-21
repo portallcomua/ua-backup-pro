@@ -29,7 +29,7 @@ final class UA_Backup_Pro_License {
         $response = wp_remote_get($url, [
             'timeout' => 12,
             'redirection' => 2,
-            'headers' => ['Accept' => 'application/json', 'User-Agent' => 'UA-Backup-PRO/2.3.7'],
+            'headers' => ['Accept' => 'application/json', 'User-Agent' => 'UA-Backup-PRO/2.4.0'],
         ]);
         if (is_wp_error($response)) {
             return ['error' => $response->get_error_message()];
@@ -207,7 +207,7 @@ final class UA_Backup_Pro_License {
         if ($email && !is_email($email)) wp_send_json_error(['message' => 'Вкажіть коректний email.'], 400);
         $response = wp_remote_post(self::API_BASE . '/privat/request', [
             'timeout' => 15,
-            'headers' => ['Accept' => 'application/json', 'Content-Type' => 'application/json', 'User-Agent' => 'UA-Backup-PRO/2.3.6'],
+            'headers' => ['Accept' => 'application/json', 'Content-Type' => 'application/json', 'User-Agent' => 'UA-Backup-PRO/2.4.0'],
             'body' => wp_json_encode([
                 'service' => self::SERVICE,
                 'identity' => $identity,

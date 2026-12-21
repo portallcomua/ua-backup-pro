@@ -3,7 +3,7 @@
  * Plugin Name: UA Backup
  * Plugin URI: https://uaserver.pp.ua/ua-backup/
  * Description: Просте повне резервне копіювання та перенесення WordPress-сайтів.
- * Version: 2.3.9
+ * Version: 2.4.0
  * Author: UAServer
  * Author URI: https://uaserver.pp.ua
  * License: GPLv2 or later
@@ -11,7 +11,7 @@
  */
 defined('ABSPATH') || exit;
 
-define('UAB_VERSION', '2.3.9');
+define('UAB_VERSION', '2.4.0');
 define('UAB_FILE', __FILE__);
 define('UAB_DIR', plugin_dir_path(__FILE__));
 define('UAB_URL', plugin_dir_url(__FILE__));
@@ -46,8 +46,8 @@ register_activation_hook(__FILE__, static function () {
 /* GitHub updater for the Free edition. */
 if (!class_exists('UA_Backup_Free_Updater', false)) {
     final class UA_Backup_Free_Updater {
-        const VERSION_URL = 'https://raw.githubusercontent.com/portallcomua/ua-backup-pro/main/version.json';
-        const PACKAGE_URL = 'https://github.com/portallcomua/ua-backup-pro/releases/latest/download/ua-backup-free.zip';
+        const VERSION_URL = 'https://raw.githubusercontent.com/portallcomua/ua-backup/main/version.json';
+        const PACKAGE_URL = 'https://github.com/portallcomua/ua-backup/releases/latest/download/ua-backup-free.zip';
         const CACHE_KEY = 'uab_free_github_update_data_237';
 
         public function __construct() {
@@ -129,13 +129,13 @@ if (!class_exists('UA_Tools_Admin_Promo', false)) {
     final class UA_Tools_Admin_Promo {
         private static $items = array();
 
-        public static function boot($slug, $title) {
+        public static function boot($slug, $title, $parent_slug = 'ua-backup') {
             $slug = preg_replace('/[^a-z0-9_-]/', '', strtolower((string)$slug));
             if (!$slug || isset(self::$items[$slug])) return;
-            self::$items[$slug] = array('title' => trim(strip_tags((string)$title)));
-            add_action('admin_menu', function() use ($slug, $title) {
+            self::$items[$slug] = array('title' => trim(strip_tags((string)$title)), 'parent' => $parent_slug);
+            add_action('admin_menu', function() use ($slug, $title, $parent_slug) {
                 add_submenu_page(
-                    'ua-backup',
+                    $parent_slug,
                     $title . ' — ' . (strpos((string)get_locale(), 'uk') === 0 ? 'Реклама' : 'Promotion'),
                     (strpos((string)get_locale(), 'uk') === 0 ? 'Реклама' : 'Promotion'),
                     'manage_options',
@@ -233,7 +233,8 @@ if (!class_exists('UA_Tools_Admin_Promo', false)) {
             if (!current_user_can('manage_options')) return;
             if (!function_exists('get_current_screen')) return;
             $screen = get_current_screen();
-            if (!$screen || false === strpos((string)$screen->id, 'ua-backup')) return;
+            $parent = self::$items[$slug]['parent'] ?? $slug;
+            if (!$screen || false === strpos((string)$screen->id, $parent)) return;
             $o = get_option(self::option_key($slug), array());
             if (empty($o['enabled'])) return;
             $ad = self::project_ad(absint($o['project_id'] ?? 0));
@@ -262,4 +263,4 @@ if (!class_exists('UA_Tools_Admin_Promo', false)) {
     add_action('admin_init', array('UA_Tools_Admin_Promo', 'register_settings'), 20);
 }
 
-if (class_exists('UA_Tools_Admin_Promo')) { UA_Tools_Admin_Promo::boot('ua-backup', 'UA Backup'); }
+if (class_exists('UA_Tools_Admin_Promo')) { UA_Tools_Admin_Promo::boot('ua-backup', 'UA Backup', 'ua-backup'); }
